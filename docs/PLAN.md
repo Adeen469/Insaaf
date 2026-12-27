@@ -133,7 +133,7 @@ hisaab se wo website pe dikhega hi nahi jab tak auth wala phase na aaye.
   law dataset app ke saath/public. Supabase (Postgres + Auth + Storage + RLS) tab
   aayega jab auth wala phase shuru hoga.
 - AI: Groq/Gemini free tier, sirf server-side call, model dropdown wahi se.
-- Hosting: Vercel free. Domain baad me (bina card wala rasta pehle check hoga).
+- Hosting: Vercel free (lock, 28 Dec — Next.js zero-config, Maalik pehle se use karta hai; Cloudflare sirf DNS/domain ke liye baad me sochenge). Domain baad me (bina card wala rasta pehle check hoga).
 - Password: abhi auth hi nahi hai. Jab auth aayega, slow hash (bcrypt/Argon2 class)
   unique salt ke saath — plain/encrypted kabhi store nahi hoga.
 - PQC rule: custom crypto me RSA nahi; TLS platform ka hybrid jahan mile.

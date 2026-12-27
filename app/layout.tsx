@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Insaaf — Legal help for civilians, practice tools for lawyers",
+  description:
+    "Understand your legal situation, learn the Constitution and laws, and manage cases, hearings and documents in one place.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
