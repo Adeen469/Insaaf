@@ -17,8 +17,10 @@ practice ek jagah chala sakta hai (cases, hearings, documents, AI tools, client 
 ## 3. Bade decisions (plan me lock, Maalik badal sakta hai)
 1. Website pehle (responsive + PWA), APK baad me. WABEPP: jo website pe kaam nahi karta,
    wo website pe dikhega bhi nahi.
-2. Civilian guest mode: bina login Who is Criminal + Law search chalega; chat history /
-   saved cheezein ke liye login. Lawyer side login ke bina kuch nahi.
+2. Abhi ke liye NO AUTH (Maalik, 28 Dec): login/signup nahi hoga. Landing pe sirf
+   Civilian / Lawyer select hoga. Saara personal data user ke apne device pe rahega
+   (IndexedDB), server pe sirf public law data aur AI call jayegi. Auth baad me
+   alag phase me aayega jab Maalik bolega — tab data account se jud jayega.
 3. Teen chat (AI Assistant / Learn by AI / My Assistant) ek hi Assistant hoga, modes ke
    saath: "Samjhao" (law seekhna) aur "Meri madad" (personal situation). History ek jagah.
 4. AI kabhi "ye criminal hai" declare nahi karega. Output hamesha: prima facie kya lagta
@@ -43,14 +45,16 @@ practice ek jagah chala sakta hai (cases, hearings, documents, AI tools, client 
   Kisi ki copyrighted commentary copy nahi hogi; explanation apni simple bhasha me.
 - Done: plan + decisions lock.
 
-### Phase 1 — Skeleton + Auth + Design system
-Screens: Landing (I am a Civilian / I am a Lawyer), Login/Signup, dono side ke khaali
-shell (sidebar open/close, dashboard placeholder).
-- Role select landing se; lawyer signup pe role = lawyer, civilian = civilian.
+### Phase 1 — Skeleton + Design system + Local data (no auth)
+Screens: Landing (I am a Civilian / I am a Lawyer), dono side ke khaali
+shell (sidebar open/close, dashboard placeholder). Login/signup NAHI hai abhi.
+- Role select landing se, device pe yaad rahega; kabhi bhi badal sakta hai.
 - Design tokens lock: 1 primary + 1 accent color, fonts, radius, spacing; light theme v1.
-- Security base: RLS har table pe (user sirf apna data), server-side validation,
-  rate limit auth/AI pe, secrets sirf env me, .env gitignore me pehle din se.
-- Done: dono role login karke apne shell tak pahunche, dusre ka data na dikhe (test se proof).
+- Security base: personal data server pe jayega hi nahi (device-local), AI endpoint
+  pe rate limit + daily cap, server-side validation, secrets sirf env me,
+  .env gitignore me pehle din se. Backup: data export/import file pehle din se.
+- Done: dono role apne shell tak pahunche, data device pe save ho, export file se
+  dusre device/browser me wapas aa jaye (test se proof).
 
 ### Phase 2 — Civilian MVP (pehchan wala hissa)
 Sidebar: Dashboard, Law Search, AI Assistant, Case Tracker, Memory Bank.
@@ -68,8 +72,8 @@ Dashboard 3 cards: Who is Criminal, Learn about Constitution, My Assistant.
    track kare (title, court, next date, notes, reminder). Lawyer se link nahi v1 me.
 5. Memory Bank (PRD me undefined tha — plan): saved laws, saved AI answers, Who-is-Criminal
    reports — ek jagah bookmark library.
-- Done: guest bina login MCQ pura karke report le; law search/detail/Ask AI chale;
-  login user ki history + memory bank save ho. Mobile 360px pe sahi dikhe.
+- Done: bina login MCQ pura karke report le; law search/detail/Ask AI chale;
+  history + memory bank device pe save ho. Mobile 360px pe sahi dikhe.
 
 ### Phase 3 — Lawyer core
 Sidebar: Case Management, Hearing & Reminder Manager, Legal Document Vault,
@@ -91,7 +95,7 @@ AI Case Summarizer, Smart Section Recommender, Draft Generator, Client Chat, Ana
    (name, case tag, date, view/download/delete/rename), PDF/image preview panel,
    auto-tag case/client se, empty state.
 - Done: lawyer case bana ke hearing laga ke document jod sake; reminder time pe aaye;
-  dusra lawyer ye data na dekh sake.
+  data sirf usi device pe rahe, export backup ban jaye.
 
 ### Phase 4 — Lawyer AI tools
 1. AI Case Summarizer: text paste / document upload → structured summary
@@ -104,12 +108,12 @@ AI Case Summarizer, Smart Section Recommender, Draft Generator, Client Chat, Ana
 - Har AI output pe disclaimer; AI key sirf server pe; per-user daily limit (free tier bache).
 - Done: teeno tool real case text pe sahi structured output dein, galat input pe saaf error.
 
-### Phase 5 — Client Chat + Analytics
-1. Client Chat: left client list, right chat, real-time messages, file share,
-   message search, read/unread, har client ki alag history. Voice note optional/last.
-2. Analytics: summary cards (total/active/upcoming/monthly activity), charts
+### Phase 5 — Analytics (Client Chat auth ke baad)
+Note: Client Chat bina auth/identity ke surakshit nahi ban sakta, isliye WABEPP ke
+hisaab se wo website pe dikhega hi nahi jab tak auth wala phase na aaye.
+1. Analytics: summary cards (total/active/upcoming/monthly activity), charts
    (cases per month, success ratio, workload), date-range filter. Data apne DB se.
-- Done: lawyer-client do alag login se chat ho; analytics ke number case data se match karein.
+- Done: analytics ke number case data se match karein.
 
 ### Phase 6 — Hardening + Launch
 - Security audit (auth, RLS/IDOR, upload type/size, rate limit, headers), legal pages
@@ -125,10 +129,13 @@ AI Case Summarizer, Smart Section Recommender, Draft Generator, Client Chat, Ana
 
 ## 6. Stack (proposal, Phase 0 me lock)
 - Next.js (App Router, TypeScript) + Tailwind — ek hi codebase civilian + lawyer.
-- Supabase free: Postgres + Auth + Storage (vault files) + RLS.
+- Abhi NO AUTH, isliye database server pe nahi: personal data device pe IndexedDB me,
+  law dataset app ke saath/public. Supabase (Postgres + Auth + Storage + RLS) tab
+  aayega jab auth wala phase shuru hoga.
 - AI: Groq/Gemini free tier, sirf server-side call, model dropdown wahi se.
 - Hosting: Vercel free. Domain baad me (bina card wala rasta pehle check hoga).
-- Password: Supabase Auth sambhalega (slow hash, hum plain/encrypted kabhi store nahi).
+- Password: abhi auth hi nahi hai. Jab auth aayega, slow hash (bcrypt/Argon2 class)
+  unique salt ke saath — plain/encrypted kabhi store nahi hoga.
 - PQC rule: custom crypto me RSA nahi; TLS platform ka hybrid jahan mile.
 
 ## 7. Data model (summary — detail SCHEMA.md me)
@@ -155,7 +162,7 @@ har phase ke end pe asli progress dekh ke agla estimate sudhrega.
 
 ## 11. Maalik ke open decisions
 1. Website pehle (PWA) — theek hai ya seedha app?
-2. Civilian guest mode (bina login) — haan ya login compulsory?
+2. ~~Civilian guest mode~~ — decide ho gaya: abhi ke liye no auth (28 Dec).
 3. Bhasha: English UI + Hinglish AI jawab? Ya Hindi option bhi v1 me?
 4. Koi hackathon/deadline hai jiske hisaab se phase order badle?
 5. Design reference screenshots (2-3) jo look pasand ho.

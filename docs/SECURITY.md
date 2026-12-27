@@ -3,6 +3,12 @@
 Rule: koi feature tab tak "done" nahi jab tak uski security check pass na ho.
 Security baad me jodne wali cheez nahi hai, har phase ke andar hai.
 
+Abhi ke liye NO AUTH hai (Maalik, 28 Dec). Iska matlab: koi account nahi, personal
+data server pe nahi — sab user ke device pe (IndexedDB). Isse server-side leak ka
+risk hi khatm ho jata hai, lekin ek sach saaf likha rahega app me: jiske paas device
+hai, uske paas data hai. Isliye export backup file user ko khud sambhalni hogi, aur
+Client Chat jaisi identity wali cheez auth aane tak website pe nahi dikhegi (WABEPP).
+
 ## Threat model (kisse bachna hai)
 1. Dusra user kisi aur ka case/document/chat dekh le (IDOR) — sabse bada risk,
    kyunki data legal/client ka hai.
@@ -16,11 +22,11 @@ Security baad me jodne wali cheez nahi hai, har phase ke andar hai.
 8. Privacy leak: client ki personal jaankari bina zaroorat AI provider ko jaye.
 
 ## Har phase ke security gates
-- Phase 1: Auth + role server pe verify (client ke bheje role pe bharosa nahi),
-  RLS har table pe pehle din se, ownership test (User A ka data User B ko 0 dikhe),
-  rate limit login/signup pe, security headers (CSP, HSTS, X-Frame-Options),
-  .env gitignore + secret scan repo pe, aur data backup pehle din se ON
-  (launch ka wait nahi — pehla asli data aane se pehle backup chalu).
+- Phase 1: No auth — personal data device-local, server pe kuch personal nahi.
+  AI endpoint rate limit + daily cap, security headers (CSP, HSTS, X-Frame-Options),
+  .env gitignore + secret scan repo pe, aur data backup (export/import) pehle din
+  se ON. Jab auth aayega: role server pe verify, RLS har table pe, ownership test
+  (User A ka data User B ko 0 dikhe) — ye gate tab lagega.
 - Phase 2: Guest mode me sirf public law data + MCQ; AI endpoint rate limit +
   per-user/guest daily cap; AI input sanitize, output disclaimer ke saath;
   saved data sirf owner ko.
@@ -30,15 +36,15 @@ Security baad me jodne wali cheez nahi hai, har phase ke andar hai.
 - Phase 4: Document text AI ko bhejne se pehle PII kam se kam; prompt injection
   guard (document ka text data hai, instruction nahi — system prompt me lock);
   AI output kabhi seedha HTML render nahi (XSS); draft export server pe bane.
-- Phase 5: Client chat sirf linked lawyer-client pair ke beech, realtime channel
-  bhi RLS se bandha; message/file access har baar pair verify.
+- Phase 5: Analytics sirf device ke data se. Client Chat auth ke baad hi aayega —
+  tab sirf linked lawyer-client pair ke beech, realtime channel bhi RLS se bandha.
 - Phase 6: Full security audit (auth, IDOR sweep har endpoint pe, upload, headers,
   dependency vulnerabilities), pen-test style khud todne ki koshish, findings fix
   karke hi launch. Audit report Maalik ko.
 
 ## Standing rules
-- Password: kabhi plain/encrypted store nahi — sirf slow hash (bcrypt/Argon2 class),
-  unique salt per user. Supabase Auth ye sambhalega; custom auth hua to yahi rule.
+- Password: abhi auth nahi hai. Jab aayega, kabhi plain/encrypted store nahi —
+  sirf slow hash (bcrypt/Argon2 class), unique salt per user.
 - Secrets: sirf env/server pe, kabhi client code, repo, chat ya plan file me nahi.
   AI key kabhi browser me nahi jayegi — har AI call apne server se.
 - Validation: har input server pe validate (type, length, enum); client validation
