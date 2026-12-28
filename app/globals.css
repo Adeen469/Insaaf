@@ -552,3 +552,5 @@ body { background: #f5f2eb; }
   .profile-menu { position: static; width: auto; margin-top: 10px; }
 }
 .login-brand { display: flex; align-items: center; gap: 11px; }
+.daily-right h3 { font-family: var(--serif); font-size: 24px; color: var(--navy); margin: 4px 0 8px; }
+.daily-right p { line-height: 1.65; }

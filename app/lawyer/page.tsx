@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/Language";
 import { loadData, saveData } from "@/lib/store";
 import { callAi } from "@/lib/client-api";
 import Pager, { pageSlice } from "@/components/Pager";
+import { RulesFeed, FeesTracker, DraftLibrary, ClientUpdate, Community } from "@/components/Features";
 
 const SECTIONS = [
   { id: "cases", label: "Case Management" },
@@ -15,6 +16,11 @@ const SECTIONS = [
   { id: "recommender", label: "Smart Section Recommender" },
   { id: "drafts", label: "Draft Generator" },
   { id: "analytics", label: "Analytics" },
+  { id: "rules", label: "Naye Rules" },
+  { id: "fees", label: "Fees Tracker" },
+  { id: "library", label: "Draft Library" },
+  { id: "client-update", label: "Client Update" },
+  { id: "community", label: "Sawal-Jawab" },
 ];
 
 interface CaseItem {
@@ -147,6 +153,23 @@ export default function Lawyer() {
           <div className="toolbar">
             <div className="grow"><h2>{t("sec_hearings")}</h2><p className="sub" style={{ margin: 0 }}>{t("today")}: {new Date().toLocaleDateString("en-IN")} · 🔔 {cases.filter((c) => c.status === "Hearing").length} {t("reminders")}</p></div>
             <button className="btn gold">{t("add_hearing")}</button>
+            <button className="btn ghost" onClick={() => {
+              if ("Notification" in window) Notification.requestPermission().then((perm) => {
+                if (perm === "granted") new Notification("Insaaf", { body: `Kal ki hearings: ${cases.filter((c) => c.nextHearing === new Date(Date.now() + 86400000).toISOString().slice(0, 10)).length}` });
+              });
+            }}>Reminder notification on karo</button>
+          </div>
+          <div className="panel" style={{ marginBottom: 16 }}>
+            <p className="eyebrow-sm">Hearing Diary — aane wali tareekhein</p>
+            {cases.filter((c) => c.status !== "Closed").sort((a, b) => a.nextHearing.localeCompare(b.nextHearing)).map((c) => (
+              <p key={c.id} style={{ padding: "7px 0", borderBottom: "1px solid var(--border)" }}>
+                <b>{c.nextHearing}</b> · {c.title} ({c.client}) · {c.court}{" "}
+                <a className="btn ghost small" target="_blank" rel="noreferrer"
+                  href={`https://wa.me/?text=${encodeURIComponent(`Namaste ${c.client}, aapke case (${c.title}) ki agli tareekh ${c.nextHearing} hai, ${c.court}. Samay par pahunchein.`)}`}>
+                  Client ko WhatsApp reminder
+                </a>
+              </p>
+            ))}
           </div>
           <div className="stat-grid">
             <div className="stat"><b>{cases.find((c) => c.status === "Hearing")?.nextHearing ?? "—"}</b><span>{t("next_hearing_stat")}</span></div>
@@ -335,6 +358,11 @@ export default function Lawyer() {
           </div>
         </div>
       )}
+      {active === "rules" && <RulesFeed who="lawyer" />}
+      {active === "fees" && <FeesTracker />}
+      {active === "library" && <DraftLibrary />}
+      {active === "client-update" && <ClientUpdate />}
+      {active === "community" && <Community language={language} />}
     </Shell>
   );
 }

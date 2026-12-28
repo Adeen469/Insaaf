@@ -8,6 +8,7 @@ import { LAWS, type Law } from "@/lib/laws";
 import { loadData, saveData } from "@/lib/store";
 import { callAi } from "@/lib/client-api";
 import Pager, { pageSlice } from "@/components/Pager";
+import { DailyRightCard, RulesFeed, NoticeGenerator, Emergency, DocExplain, SchemeChecker, Community } from "@/components/Features";
 
 const SECTIONS = [
   { id: "dashboard", label: "Dashboard" },
@@ -16,6 +17,12 @@ const SECTIONS = [
   { id: "assistant", label: "AI Assistant" },
   { id: "case-tracker", label: "Case Tracker" },
   { id: "memory-bank", label: "Memory Bank" },
+  { id: "rules", label: "Naye Rules" },
+  { id: "notice", label: "Notice Banao" },
+  { id: "emergency", label: "Emergency" },
+  { id: "doc-explain", label: "Document Samjhao" },
+  { id: "schemes", label: "Scheme Checker" },
+  { id: "community", label: "Sawal-Jawab" },
 ];
 
 
@@ -135,6 +142,7 @@ export default function Civilian() {
               </button>
             ))}
           </div>
+          <div style={{ marginTop: 16 }}><DailyRightCard /></div>
         </>
       )}
 
@@ -282,6 +290,12 @@ export default function Civilian() {
           )}
         </>
       )}
+      {active === "rules" && <RulesFeed who="civilian" />}
+      {active === "notice" && <NoticeGenerator language={language} />}
+      {active === "emergency" && <Emergency />}
+      {active === "doc-explain" && <DocExplain language={language} />}
+      {active === "schemes" && <SchemeChecker />}
+      {active === "community" && <Community language={language} />}
     </Shell>
   );
 }
