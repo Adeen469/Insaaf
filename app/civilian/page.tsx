@@ -99,8 +99,28 @@ export default function Civilian() {
     <Shell role="civilian" sections={SECTIONS} active={active} onSelect={(id) => { setActive(id); setOpenLaw(null); }}>
       {active === "dashboard" && (
         <>
-          <h2>{t("sec_dashboard")}</h2>
+          <div className="page-head">
+            <div>
+              <p className="eyebrow-sm">{t("civilian")}</p>
+              <h2>{t("sec_dashboard")}</h2>
+            </div>
+            <div className="head-pills">
+              <span className="head-pill">{language.toUpperCase()}</span>
+            </div>
+          </div>
           <p className="sub">{t("dash_sub")}</p>
+          <div className="search-bar">
+            <span className="search-ic"><Icon name="search" size={17} /></span>
+            <input className="input" placeholder={t("law_search_ph")} value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setActive("law-search")} />
+          </div>
+          <div className="chip-row">
+            {[["all", t("all")], ["article", t("articles")], ["bns", "BNS"], ["ipc", "IPC"]].map(([k, label]) => (
+              <button key={k} className={`tab${kind === k ? " active" : ""}`}
+                onClick={() => { setKind(k); setActive("law-search"); }}>{label}</button>
+            ))}
+          </div>
           <div className="cards featured">
             {[
               { id: "who-is-criminal", icon: "search", title: t("sec_who-is-criminal"), text: t("card_who_text") },

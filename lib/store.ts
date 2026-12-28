@@ -15,6 +15,7 @@ export interface InsaafData {
   hearings: unknown[];
   documents: unknown[];
   drafts: unknown[];
+  profile: { name: string; email: string } | null;
 }
 
 const KEY = "insaaf-data-v1";
@@ -32,6 +33,7 @@ export const emptyData: InsaafData = {
   hearings: [],
   documents: [],
   drafts: [],
+  profile: null,
 };
 
 export function loadData(): InsaafData {
