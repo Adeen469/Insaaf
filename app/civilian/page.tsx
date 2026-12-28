@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
+import { useLanguage } from "@/components/Language";
 import { LAWS, type Law } from "@/lib/laws";
 import { loadData, saveData } from "@/lib/store";
 
@@ -14,14 +15,15 @@ const SECTIONS = [
   { id: "memory-bank", label: "Memory Bank" },
 ];
 
-const QUESTIONS = [
-  { q: "Kya hua tha?", options: ["Maar-peet hui", "Chori / paisa gaya", "Dhokha diya gaya", "Dhamki mili"] },
-  { q: "Kitne log shamil the?", options: ["Sirf main aur dusra vyakti", "2-3 log", "Bheed / group tha"] },
-  { q: "Pehle kisne shuruaat ki?", options: ["Dusre vyakti ne", "Maine", "Dono taraf se hua"] },
-  { q: "Koi saboot hai?", options: ["Photo / video hai", "Gawah hain", "Chat / message hai", "Kuch nahi hai"] },
-];
 
 export default function Civilian() {
+  const { t } = useLanguage();
+  const QUESTIONS = [
+    { q: t("q1"), options: [t("q1a"), t("q1b"), t("q1c"), t("q1d")] },
+    { q: t("q2"), options: [t("q2a"), t("q2b"), t("q2c")] },
+    { q: t("q3"), options: [t("q3a"), t("q3b"), t("q3c")] },
+    { q: t("q4"), options: [t("q4a"), t("q4b"), t("q4c"), t("q4d")] },
+  ];
   const [active, setActive] = useState("dashboard");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
@@ -30,7 +32,7 @@ export default function Civilian() {
   const [kind, setKind] = useState("all");
   const [openLaw, setOpenLaw] = useState<Law | null>(null);
   const [chat, setChat] = useState<{ me: boolean; text: string }[]>([
-    { me: false, text: "Assalamu alaikum! Main aapka assistant hu. Apni situation batao, main simple bhasha me samjhaunga. (AI abhi UI mode me hai)" },
+    { me: false, text: "" },
   ]);
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
@@ -67,7 +69,7 @@ export default function Civilian() {
 
   function sendChat() {
     if (!draft.trim()) return;
-    setChat([...chat, { me: true, text: draft }, { me: false, text: "Samajh gaya. AI jawab backend judne par yahi aayega — abhi ye sirf UI hai." }]);
+    setChat([...chat, { me: true, text: draft }, { me: false, text: t("assistant_reply") }]);
     setDraft("");
   }
 
@@ -75,13 +77,13 @@ export default function Civilian() {
     <Shell role="civilian" sections={SECTIONS} active={active} onSelect={(id) => { setActive(id); setOpenLaw(null); }}>
       {active === "dashboard" && (
         <>
-          <h2>Dashboard</h2>
-          <p className="sub">Kahan se shuru karna hai?</p>
+          <h2>{t("sec_dashboard")}</h2>
+          <p className="sub">{t("dash_sub")}</p>
           <div className="cards">
             {[
-              { id: "who-is-criminal", icon: "🔍", title: "Who is Criminal", text: "Jo hua, step-by-step batao. AI samjhayege prima facie galti kiski lagti hai." },
-              { id: "law-search", icon: "📜", title: "Learn about Constitution", text: "Khud search karke seekho (IPC / BNS / Article) ya AI se samjho." },
-              { id: "assistant", icon: "🤖", title: "My Assistant", text: "Apni situation par AI se baat karo, simple bhasha me." },
+              { id: "who-is-criminal", icon: "🔍", title: t("sec_who-is-criminal"), text: t("card_who_text") },
+              { id: "law-search", icon: "📜", title: t("card_learn_title"), text: t("card_learn_text") },
+              { id: "assistant", icon: "🤖", title: t("card_assistant_title"), text: t("card_assistant_text") },
             ].map((c) => (
               <button key={c.id} className="card" onClick={() => setActive(c.id)}>
                 <div className="icon">{c.icon}</div>
@@ -95,8 +97,8 @@ export default function Civilian() {
 
       {active === "who-is-criminal" && (
         <>
-          <h2>Who is Criminal</h2>
-          <p className="sub">Sawalo ke jawab do, AI analysis karega. Ye legal advice nahi hai.</p>
+          <h2>{t("sec_who-is-criminal")}</h2>
+          <p className="sub">{t("who_sub")}</p>
           {step < QUESTIONS.length ? (
             <div className="panel">
               <div className="progress"><i style={{ width: `${(step / QUESTIONS.length) * 100}%` }} /></div>
@@ -104,20 +106,20 @@ export default function Civilian() {
               {QUESTIONS[step].options.map((o) => (
                 <button key={o} className="mcq-option" onClick={() => answer(o)}>{o}</button>
               ))}
-              <textarea className="input" placeholder="Ya apne shabdon me likho (optional)" value={ownWords} onChange={(e) => setOwnWords(e.target.value)} />
-              {step > 0 && <button className="btn ghost small" style={{ marginTop: 12 }} onClick={() => setStep(step - 1)}>← Peeche</button>}
+              <textarea className="input" placeholder={t("own_words")} value={ownWords} onChange={(e) => setOwnWords(e.target.value)} />
+              {step > 0 && <button className="btn ghost small" style={{ marginTop: 12 }} onClick={() => setStep(step - 1)}>{t("back")}</button>}
             </div>
           ) : (
             <div className="panel">
-              <h3>AI Analysis</h3>
-              <p><b>Aapke jawab:</b></p>
+              <h3>{t("ai_analysis")}</h3>
+              <p><b>{t("your_answers")}</b></p>
               <ul style={{ paddingLeft: 20, margin: "8px 0 16px" }}>
                 {answers.map((a, i) => <li key={i}>{a}</li>)}
               </ul>
-              <p>Prima facie analysis, lagne wale sections aur agla step yaha aayega jab AI backend judega. Abhi ye sirf UI hai.</p>
+              <p>{t("analysis_placeholder")}</p>
               <div className="toolbar" style={{ marginTop: 18 }}>
-                <button className="btn gold" onClick={() => setActive("assistant")}>AI se baat karo</button>
-                <button className="btn ghost" onClick={() => { setStep(0); setAnswers([]); }}>Dobara shuru karo</button>
+                <button className="btn gold" onClick={() => setActive("assistant")}>{t("talk_ai")}</button>
+                <button className="btn ghost" onClick={() => { setStep(0); setAnswers([]); }}>{t("restart")}</button>
               </div>
             </div>
           )}
@@ -126,13 +128,13 @@ export default function Civilian() {
 
       {active === "law-search" && !openLaw && (
         <>
-          <h2>Learn about Constitution</h2>
-          <p className="sub">Khud seekho, ya kisi law par Ask AI dabao.</p>
+          <h2>{t("sec_law-search")}</h2>
+          <p className="sub">{t("learn_sub")}</p>
           <div className="toolbar">
-            <input className="input grow" placeholder="Law search karo… (jaise chori, Article 21)" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input className="input grow" placeholder={t("law_search_ph")} value={query} onChange={(e) => setQuery(e.target.value)} />
             <select className="input" style={{ width: 170 }} value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="all">Sab</option>
-              <option value="article">Articles</option>
+              <option value="all">{t("all")}</option>
+              <option value="article">{t("articles")}</option>
               <option value="bns">BNS</option>
               <option value="ipc">IPC</option>
             </select>
@@ -149,14 +151,14 @@ export default function Civilian() {
                 <p>{l.summary}</p>
               </button>
             ))}
-            {laws.length === 0 && <div className="empty">Koi law nahi mila. Dusra shabd try karo.</div>}
+            {laws.length === 0 && <div className="empty">{t("no_law")}</div>}
           </div>
         </>
       )}
 
       {active === "law-search" && openLaw && (
         <>
-          <button className="btn ghost small" onClick={() => setOpenLaw(null)}>← Saare laws</button>
+          <button className="btn ghost small" onClick={() => setOpenLaw(null)}>{t("all_laws")}</button>
           <h2 style={{ marginTop: 16 }}>{openLaw.title}</h2>
           <div style={{ margin: "10px 0 18px" }}>
             {openLaw.article && <span className="chip blue">{openLaw.article}</span>}
@@ -165,28 +167,28 @@ export default function Civilian() {
           </div>
           <div className="panel"><p>{openLaw.explanation}</p></div>
           <div className="toolbar" style={{ marginTop: 18 }}>
-            <button className="btn gold" onClick={() => setActive("assistant")}>Ask AI</button>
+            <button className="btn gold" onClick={() => setActive("assistant")}>{t("ask_ai")}</button>
             <button className="btn ghost" onClick={() => {
               const next = [...new Set([...saved, openLaw.id])];
               setSaved(next); persist({ savedItems: next });
-            }}>Memory Bank me save karo</button>
+            }}>{t("save_memory")}</button>
           </div>
         </>
       )}
 
       {active === "assistant" && (
         <>
-          <h2>My Assistant</h2>
-          <p className="sub">Apni situation batao, simple bhasha me jawab milega.</p>
+          <h2>{t("sec_assistant")}</h2>
+          <p className="sub">{t("assistant_sub")}</p>
           <div className="chat">
             <div className="chat-log">
-              {chat.map((m, i) => <div key={i} className={`bubble${m.me ? " me" : ""}`}>{m.text}</div>)}
+              {chat.map((m, i) => <div key={i} className={`bubble${m.me ? " me" : ""}`}>{m.text || t("assistant_greeting")}</div>)}
             </div>
             <div className="chat-bar">
-              <input className="input" placeholder="Apna sawal likho…" value={draft}
+              <input className="input" placeholder={t("question_ph")} value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && sendChat()} />
-              <button className="btn gold" onClick={sendChat}>Bhejo</button>
+              <button className="btn gold" onClick={sendChat}>{t("send")}</button>
             </div>
           </div>
         </>
@@ -194,27 +196,27 @@ export default function Civilian() {
 
       {active === "case-tracker" && (
         <>
-          <h2>Case Tracker</h2>
-          <p className="sub">Apna case aur agli date yaha note rakho — data sirf is device par.</p>
+          <h2>{t("sec_case-tracker")}</h2>
+          <p className="sub">{t("tracker_sub")}</p>
           <div className="panel" style={{ marginBottom: 18 }}>
             <div className="form-grid">
-              <label>Case ka naam<input className="input" value={caseForm.title} onChange={(e) => setCaseForm({ ...caseForm, title: e.target.value })} /></label>
-              <label>Court<input className="input" value={caseForm.court} onChange={(e) => setCaseForm({ ...caseForm, court: e.target.value })} /></label>
-              <label>Agli date<input className="input" type="date" value={caseForm.date} onChange={(e) => setCaseForm({ ...caseForm, date: e.target.value })} /></label>
+              <label>{t("case_name")}<input className="input" value={caseForm.title} onChange={(e) => setCaseForm({ ...caseForm, title: e.target.value })} /></label>
+              <label>{t("court")}<input className="input" value={caseForm.court} onChange={(e) => setCaseForm({ ...caseForm, court: e.target.value })} /></label>
+              <label>{t("next_date")}<input className="input" type="date" value={caseForm.date} onChange={(e) => setCaseForm({ ...caseForm, date: e.target.value })} /></label>
               <div style={{ alignSelf: "end" }}>
                 <button className="btn" onClick={() => {
                   if (!caseForm.title.trim()) return;
                   const next = [...myCases, caseForm];
                   setMyCases(next); persist({ civilianCases: next });
                   setCaseForm({ title: "", court: "", date: "" });
-                }}>Add karo</button>
+                }}>{t("add")}</button>
               </div>
             </div>
           </div>
-          {myCases.length === 0 ? <div className="empty">Abhi koi case track nahi ho raha.</div> : (
+          {myCases.length === 0 ? <div className="empty">{t("no_case_track")}</div> : (
             <div className="law-list">
               {myCases.map((c, i) => (
-                <div key={i} className="law-card"><b>{c.title}</b><p>{c.court} · Agli date: {c.date || "—"}</p></div>
+                <div key={i} className="law-card"><b>{c.title}</b><p>{c.court} · {t("next_date")}: {c.date || "—"}</p></div>
               ))}
             </div>
           )}
@@ -223,9 +225,9 @@ export default function Civilian() {
 
       {active === "memory-bank" && (
         <>
-          <h2>Memory Bank</h2>
-          <p className="sub">Save kiye hue laws aur jawab, ek jagah.</p>
-          {saved.length === 0 ? <div className="empty">Abhi kuch save nahi hai. Law Search se koi law save karo.</div> : (
+          <h2>{t("sec_memory-bank")}</h2>
+          <p className="sub">{t("memory_sub")}</p>
+          {saved.length === 0 ? <div className="empty">{t("memory_empty")}</div> : (
             <div className="law-list">
               {LAWS.filter((l) => saved.includes(l.id)).map((l) => (
                 <button key={l.id} className="law-card" onClick={() => { setActive("law-search"); setOpenLaw(l); }}>

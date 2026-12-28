@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
+import { useLanguage } from "@/components/Language";
 import { loadData, saveData } from "@/lib/store";
 
 const SECTIONS = [
@@ -28,6 +29,7 @@ const badge = (s: CaseItem["status"]) =>
   s === "Pending" ? "yellow" : s === "Hearing" ? "blue" : s === "Closed" ? "green" : "red";
 
 export default function Lawyer() {
+  const { t } = useLanguage();
   const [active, setActive] = useState("cases");
   const [cases, setCases] = useState<CaseItem[]>(SAMPLE);
   const [query, setQuery] = useState("");
@@ -75,40 +77,40 @@ export default function Lawyer() {
       {active === "cases" && !view && (
         <>
           <div className="toolbar">
-            <div className="grow"><h2>Case Management</h2><p className="sub" style={{ margin: 0 }}>🔔 Alerts: upcoming hearing, urgent case, missing document</p></div>
-            <button className="btn gold" onClick={() => setShowAdd(true)}>+ Add New Case</button>
+            <div className="grow"><h2>{t("sec_cases")}</h2><p className="sub" style={{ margin: 0 }}>{t("alerts")}</p></div>
+            <button className="btn gold" onClick={() => setShowAdd(true)}>{t("add_new_case")}</button>
           </div>
           <div className="stat-grid">
-            <div className="stat"><b>{cases.length}</b><span>Total cases</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status !== "Closed").length}</b><span>Active cases</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status === "Hearing").length}</b><span>Upcoming hearings</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status === "Closed").length}</b><span>Closed cases</span></div>
+            <div className="stat"><b>{cases.length}</b><span>{t("total_cases")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status !== "Closed").length}</b><span>{t("active_cases")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status === "Hearing").length}</b><span>{t("upcoming_hearings")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status === "Closed").length}</b><span>{t("closed_cases")}</span></div>
           </div>
           <div className="toolbar">
-            <input className="input grow" placeholder="Search case / client / court…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input className="input grow" placeholder={t("search_case_ph")} value={query} onChange={(e) => setQuery(e.target.value)} />
             <select className="input" style={{ width: 170 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              {["All", "Pending", "Hearing", "Closed", "Urgent"].map((s) => <option key={s}>{s}</option>)}
+              {["All", "Pending", "Hearing", "Closed", "Urgent"].map((s) => <option key={s} value={s}>{t("status_" + s.toLowerCase())}</option>)}
             </select>
           </div>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Case ID</th><th>Client</th><th>Title</th><th>Court</th><th>Next Hearing</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>{t("th_case_id")}</th><th>{t("th_client")}</th><th>{t("th_title")}</th><th>{t("th_court")}</th><th>{t("th_next_hearing")}</th><th>{t("th_status")}</th><th>{t("th_actions")}</th></tr></thead>
               <tbody>
                 {filtered.map((c) => (
                   <tr key={c.id}>
                     <td>{c.id}</td><td>{c.client}</td><td>{c.title}</td><td>{c.court}</td><td>{c.nextHearing}</td>
-                    <td><span className={`chip ${badge(c.status)}`}>{c.status}</span></td>
+                    <td><span className={`chip ${badge(c.status)}`}>{t("status_" + c.status.toLowerCase())}</span></td>
                     <td>
-                      <button className="btn ghost small" onClick={() => setView(c)}>View</button>{" "}
-                      <button className="btn ghost small" onClick={() => setActive("vault")}>Documents</button>{" "}
+                      <button className="btn ghost small" onClick={() => setView(c)}>{t("view")}</button>{" "}
+                      <button className="btn ghost small" onClick={() => setActive("vault")}>{t("documents")}</button>{" "}
                       <button className="btn ghost small" onClick={() => {
                         const next = cases.filter((x) => x.id !== c.id);
                         setCases(next); saveData({ ...loadData(), cases: next });
-                      }}>Delete</button>
+                      }}>{t("delete")}</button>
                     </td>
                   </tr>
                 ))}
-                {filtered.length === 0 && <tr><td colSpan={7}>Koi case nahi mila.</td></tr>}
+                {filtered.length === 0 && <tr><td colSpan={7}>{t("no_case_found")}</td></tr>}
               </tbody>
             </table>
           </div>
@@ -117,19 +119,19 @@ export default function Lawyer() {
 
       {active === "cases" && view && (
         <>
-          <button className="btn ghost small" onClick={() => setView(null)}>← Saare cases</button>
+          <button className="btn ghost small" onClick={() => setView(null)}>{t("all_cases")}</button>
           <h2 style={{ marginTop: 16 }}>{view.title}</h2>
           <p className="sub">{view.id} · {view.client} · {view.court}</p>
           <div className="tabs">
-            {["Overview", "Hearings", "Documents", "Notes"].map((t) => (
-              <button key={t} className={`tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>{t}</button>
+            {["Overview", "Hearings", "Documents", "Notes"].map((x) => (
+              <button key={x} className={`tab${tab === x ? " active" : ""}`} onClick={() => setTab(x)}>{t("tab_" + x.toLowerCase())}</button>
             ))}
           </div>
           <div className="panel">
-            {tab === "Overview" && <p>Status: <span className={`chip ${badge(view.status)}`}>{view.status}</span><br />Next hearing: {view.nextHearing}<br />Court: {view.court}</p>}
-            {tab === "Hearings" && <p>Is case ki hearings yaha aayengi. Agli: {view.nextHearing}</p>}
-            {tab === "Documents" && <p>Is case ke documents Document Vault me milenge.</p>}
-            {tab === "Notes" && <textarea className="input" placeholder="Case notes likho…" />}
+            {tab === "Overview" && <p>{t("status_label")}: <span className={`chip ${badge(view.status)}`}>{t("status_" + view.status.toLowerCase())}</span><br />{t("next_hearing_label")}: {view.nextHearing}<br />{t("court_label")}: {view.court}</p>}
+            {tab === "Hearings" && <p>{t("case_hearings_text")} {view.nextHearing}</p>}
+            {tab === "Documents" && <p>{t("case_docs_text")}</p>}
+            {tab === "Notes" && <textarea className="input" placeholder={t("notes_ph")} />}
           </div>
         </>
       )}
@@ -137,49 +139,49 @@ export default function Lawyer() {
       {active === "hearings" && (
         <>
           <div className="toolbar">
-            <div className="grow"><h2>Hearing & Reminder Manager</h2><p className="sub" style={{ margin: 0 }}>Aaj: {new Date().toLocaleDateString("en-IN")} · 🔔 {cases.filter((c) => c.status === "Hearing").length} reminders</p></div>
-            <button className="btn gold">+ Add Hearing</button>
+            <div className="grow"><h2>{t("sec_hearings")}</h2><p className="sub" style={{ margin: 0 }}>{t("today")}: {new Date().toLocaleDateString("en-IN")} · 🔔 {cases.filter((c) => c.status === "Hearing").length} {t("reminders")}</p></div>
+            <button className="btn gold">{t("add_hearing")}</button>
           </div>
           <div className="stat-grid">
-            <div className="stat"><b>{cases.find((c) => c.status === "Hearing")?.nextHearing ?? "—"}</b><span>Next hearing</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status === "Hearing").length}</b><span>This week</span></div>
-            <div className="stat"><b>0</b><span>Missed</span></div>
+            <div className="stat"><b>{cases.find((c) => c.status === "Hearing")?.nextHearing ?? "—"}</b><span>{t("next_hearing_stat")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status === "Hearing").length}</b><span>{t("this_week")}</span></div>
+            <div className="stat"><b>0</b><span>{t("missed")}</span></div>
           </div>
           <div className="tabs">
             {["List", "Calendar"].map((v) => (
-              <button key={v} className={`tab${hearingView === v ? " active" : ""}`} onClick={() => setHearingView(v)}>{v} View</button>
+              <button key={v} className={`tab${hearingView === v ? " active" : ""}`} onClick={() => setHearingView(v)}>{t(v.toLowerCase() + "_view")}</button>
             ))}
           </div>
           {hearingView === "List" ? (
             <div className="table-wrap"><table>
-              <thead><tr><th>Case</th><th>Client</th><th>Court</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>{t("th_case")}</th><th>{t("th_client")}</th><th>{t("th_court")}</th><th>{t("th_date")}</th><th>{t("th_status")}</th><th>{t("th_actions")}</th></tr></thead>
               <tbody>{cases.map((c) => (
                 <tr key={c.id}><td>{c.title}</td><td>{c.client}</td><td>{c.court}</td><td>{c.nextHearing}</td>
-                <td><span className={`chip ${badge(c.status)}`}>{c.status}</span></td>
-                <td><button className="btn ghost small">Mark Completed</button></td></tr>
+                <td><span className={`chip ${badge(c.status)}`}>{t("status_" + c.status.toLowerCase())}</span></td>
+                <td><button className="btn ghost small">{t("mark_completed")}</button></td></tr>
               ))}</tbody>
             </table></div>
           ) : (
-            <div className="empty">Calendar view — mahine ki hearings yaha dikhengi (UI).</div>
+            <div className="empty">{t("calendar_empty")}</div>
           )}
-          <p className="disclaimer">Reminder browser notification + in-app alert se aayega, koi paid service nahi.</p>
+          <p className="disclaimer">{t("reminder_note")}</p>
         </>
       )}
 
       {active === "vault" && (
         <>
           <div className="toolbar">
-            <div className="grow"><h2>Legal Document Vault</h2><p className="sub" style={{ margin: 0 }}>Documents sirf is device par, case/client tag ke saath.</p></div>
+            <div className="grow"><h2>{t("sec_vault")}</h2><p className="sub" style={{ margin: 0 }}>{t("vault_sub")}</p></div>
             <label className="btn gold" style={{ cursor: "pointer" }}>
-              ⬆ Upload
+              {t("upload")}
               <input type="file" hidden onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) setDocs([...docs, { name: f.name, tag: "Untagged", date: new Date().toLocaleDateString("en-IN") }]);
+                if (f) setDocs([...docs, { name: f.name, tag: t("untagged"), date: new Date().toLocaleDateString("en-IN") }]);
               }} />
             </label>
           </div>
-          <div className="toolbar"><input className="input grow" placeholder="Document search karo…" /></div>
-          {docs.length === 0 ? <div className="empty">No documents uploaded.<br />Upload button se pehla document jodo.</div> : (
+          <div className="toolbar"><input className="input grow" placeholder={t("doc_search_ph")} /></div>
+          {docs.length === 0 ? <div className="empty">{t("no_docs")}</div> : (
             <div className="law-list">{docs.map((d, i) => (
               <div key={i} className="law-card"><b>{d.name}</b><p><span className="chip">{d.tag}</span> {d.date}</p></div>
             ))}</div>
@@ -189,24 +191,24 @@ export default function Lawyer() {
 
       {active === "summarizer" && (
         <>
-          <h2>AI Case Summarizer</h2>
-          <p className="sub">Case ka text paste karo, structured summary milegi.</p>
-          <textarea className="input" placeholder="Case text yaha paste karo…" value={summaryIn} onChange={(e) => setSummaryIn(e.target.value)} style={{ minHeight: 170 }} />
+          <h2>{t("sec_summarizer")}</h2>
+          <p className="sub">{t("summarizer_sub")}</p>
+          <textarea className="input" placeholder={t("summary_ph")} value={summaryIn} onChange={(e) => setSummaryIn(e.target.value)} style={{ minHeight: 170 }} />
           <div className="toolbar" style={{ marginTop: 14 }}>
-            <select className="input" style={{ width: 190 }}><option>AI Model: Default</option><option>AI Model: Fast</option></select>
-            <button className="btn gold" onClick={() => setSummaryOut(true)}>Summarize</button>
+            <select className="input" style={{ width: 190 }}><option>{t("model_default")}</option><option>{t("model_fast")}</option></select>
+            <button className="btn gold" onClick={() => setSummaryOut(true)}>{t("summarize")}</button>
           </div>
           {summaryOut && (
             <div className="panel">
-              <h3>Summary</h3>
-              <p><b>Key facts:</b> AI backend judne par yaha aayenge.</p>
-              <p><b>Parties:</b> —</p>
-              <p><b>Important sections:</b> —</p>
-              <p><b>Conclusion:</b> —</p>
+              <h3>{t("summary")}</h3>
+              <p><b>{t("key_facts")}:</b> {t("key_facts_placeholder")}</p>
+              <p><b>{t("parties")}:</b> —</p>
+              <p><b>{t("important_sections")}:</b> —</p>
+              <p><b>{t("conclusion")}:</b> —</p>
               <div className="toolbar" style={{ marginTop: 14 }}>
-                <button className="btn ghost small">Copy</button>
-                <button className="btn ghost small">Download</button>
-                <button className="btn ghost small">🔊 Speak</button>
+                <button className="btn ghost small">{t("copy")}</button>
+                <button className="btn ghost small">{t("download")}</button>
+                <button className="btn ghost small">{t("speak")}</button>
               </div>
             </div>
           )}
@@ -215,25 +217,25 @@ export default function Lawyer() {
 
       {active === "recommender" && (
         <>
-          <h2>Smart Section Recommender</h2>
-          <p className="sub">Case scenario likho, relevant sections suggest honge.</p>
-          <textarea className="input" placeholder="Scenario likho… (jaise: kisi ne dhokha dekar paise liye)" value={scenario} onChange={(e) => setScenario(e.target.value)} />
+          <h2>{t("sec_recommender")}</h2>
+          <p className="sub">{t("recommender_sub")}</p>
+          <textarea className="input" placeholder={t("scenario_ph")} value={scenario} onChange={(e) => setScenario(e.target.value)} />
           <div className="toolbar" style={{ marginTop: 14 }}>
-            <button className="btn gold" onClick={() => setRecOut(true)}>Sections suggest karo</button>
+            <button className="btn gold" onClick={() => setRecOut(true)}>{t("suggest_sections")}</button>
           </div>
           {recOut && (
             <div className="grid2">
               {[
-                { n: "BNS 318", t: "Cheating", r: "Dhokha dekar property lene par ye section lagta hai (sample UI)." },
-                { n: "BNS 303", t: "Theft", r: "Bina ijazat cheez lene par (sample UI)." },
+                { n: "BNS 318", t: t("cheating"), r: t("cheating_reason") },
+                { n: "BNS 303", t: t("theft"), r: t("theft_reason") },
               ].map((s) => (
                 <div key={s.n} className="panel">
                   <span className="chip green">{s.n}</span>
                   <h3 style={{ marginTop: 10 }}>{s.t}</h3>
                   <p>{s.r}</p>
                   <div className="toolbar" style={{ marginTop: 12 }}>
-                    <button className="btn ghost small">View full law</button>
-                    <button className="btn ghost small">Ask AI</button>
+                    <button className="btn ghost small">{t("view_full_law")}</button>
+                    <button className="btn ghost small">{t("ask_ai")}</button>
                   </div>
                 </div>
               ))}
@@ -244,45 +246,45 @@ export default function Lawyer() {
 
       {active === "drafts" && (
         <>
-          <h2>Draft Generator</h2>
-          <p className="sub">AI se draft banao ya khud likho.</p>
+          <h2>{t("sec_drafts")}</h2>
+          <p className="sub">{t("drafts_sub")}</p>
           <div className="tabs">
-            {["AI Draft", "Manual Draft"].map((t) => (
-              <button key={t} className={`tab${draftTab === t ? " active" : ""}`} onClick={() => setDraftTab(t)}>{t}</button>
+            {["AI Draft", "Manual Draft"].map((x) => (
+              <button key={x} className={`tab${draftTab === x ? " active" : ""}`} onClick={() => setDraftTab(x)}>{t(x === "AI Draft" ? "ai_draft" : "manual_draft")}</button>
             ))}
           </div>
           {draftTab === "AI Draft" && (
             <div className="toolbar">
-              <select className="input" style={{ width: 200 }}><option>Legal Notice</option><option>Affidavit</option><option>Agreement</option></select>
-              <button className="btn gold" onClick={() => setDraftText("Draft yaha generate hoga jab AI backend judega. Abhi ye sirf UI hai — aap isey edit kar sakte ho.")}>Generate</button>
+              <select className="input" style={{ width: 200 }}><option>{t("legal_notice")}</option><option>{t("affidavit")}</option><option>{t("agreement")}</option></select>
+              <button className="btn gold" onClick={() => setDraftText(t("draft_generated"))}>{t("generate")}</button>
             </div>
           )}
-          <textarea className="input" style={{ minHeight: 260 }} placeholder="Draft yaha likho / edit karo…" value={draftText} onChange={(e) => setDraftText(e.target.value)} />
+          <textarea className="input" style={{ minHeight: 260 }} placeholder={t("draft_ph")} value={draftText} onChange={(e) => setDraftText(e.target.value)} />
           <div className="toolbar" style={{ marginTop: 14 }}>
-            <button className="btn ghost small">Export PDF</button>
-            <button className="btn ghost small">Export DOCX</button>
-            <button className="btn ghost small" onClick={() => navigator.clipboard?.writeText(draftText)}>Copy</button>
+            <button className="btn ghost small">{t("export_pdf")}</button>
+            <button className="btn ghost small">{t("export_docx")}</button>
+            <button className="btn ghost small" onClick={() => navigator.clipboard?.writeText(draftText)}>{t("copy")}</button>
           </div>
         </>
       )}
 
       {active === "analytics" && (
         <>
-          <h2>Lawyer Analytics</h2>
-          <p className="sub">Aapki practice ek nazar me.</p>
+          <h2>{t("sec_analytics")}</h2>
+          <p className="sub">{t("analytics_sub")}</p>
           <div className="stat-grid">
-            <div className="stat"><b>{cases.length}</b><span>Total cases</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status !== "Closed").length}</b><span>Active</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status === "Hearing").length}</b><span>Upcoming hearings</span></div>
-            <div className="stat"><b>{cases.filter((c) => c.status === "Closed").length}</b><span>Closed</span></div>
+            <div className="stat"><b>{cases.length}</b><span>{t("total_cases")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status !== "Closed").length}</b><span>{t("active")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status === "Hearing").length}</b><span>{t("upcoming")}</span></div>
+            <div className="stat"><b>{cases.filter((c) => c.status === "Closed").length}</b><span>{t("closed")}</span></div>
           </div>
           <div className="bars">
-            <h3>Cases by status</h3>
+            <h3>{t("cases_by_status")}</h3>
             {(["Pending", "Hearing", "Closed", "Urgent"] as const).map((s) => {
               const n = cases.filter((c) => c.status === s).length;
               return (
                 <div key={s} className="bar-row">
-                  <span>{s}</span>
+                  <span>{t("status_" + s.toLowerCase())}</span>
                   <div className="bar"><i style={{ width: cases.length ? `${(n / cases.length) * 100}%` : 0 }} /></div>
                   <span>{n}</span>
                 </div>
@@ -295,26 +297,26 @@ export default function Lawyer() {
       {showAdd && (
         <div className="modal-bg" onClick={() => setShowAdd(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Add New Case</h3>
+            <h3>{t("add_new_case")}</h3>
             <div className="form-grid">
-              <label>Client Name<input className="input" value={form.client} onChange={(e) => setForm({ ...form, client: e.target.value })} /></label>
-              <label>Case Title<input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
-              <label>Case Type<input className="input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></label>
-              <label>Court Name<input className="input" value={form.court} onChange={(e) => setForm({ ...form, court: e.target.value })} /></label>
-              <label>Case Number<input className="input" value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} /></label>
-              <label>Opponent Party<input className="input" value={form.opponent} onChange={(e) => setForm({ ...form, opponent: e.target.value })} /></label>
-              <label>Filing Date<input className="input" type="date" value={form.filing} onChange={(e) => setForm({ ...form, filing: e.target.value })} /></label>
-              <label>Next Hearing Date<input className="input" type="date" value={form.hearing} onChange={(e) => setForm({ ...form, hearing: e.target.value })} /></label>
-              <label>Priority
+              <label>{t("client_name")}<input className="input" value={form.client} onChange={(e) => setForm({ ...form, client: e.target.value })} /></label>
+              <label>{t("case_title")}<input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
+              <label>{t("case_type")}<input className="input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></label>
+              <label>{t("court_name")}<input className="input" value={form.court} onChange={(e) => setForm({ ...form, court: e.target.value })} /></label>
+              <label>{t("case_number")}<input className="input" value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} /></label>
+              <label>{t("opponent")}<input className="input" value={form.opponent} onChange={(e) => setForm({ ...form, opponent: e.target.value })} /></label>
+              <label>{t("filing_date")}<input className="input" type="date" value={form.filing} onChange={(e) => setForm({ ...form, filing: e.target.value })} /></label>
+              <label>{t("next_hearing_date")}<input className="input" type="date" value={form.hearing} onChange={(e) => setForm({ ...form, hearing: e.target.value })} /></label>
+              <label>{t("priority")}
                 <select className="input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
-                  <option>Normal</option><option>Urgent</option>
+                  <option value="Normal">{t("normal")}</option><option value="Urgent">{t("status_urgent")}</option>
                 </select>
               </label>
-              <label className="full">Case Description<textarea className="input" value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></label>
+              <label className="full">{t("case_description")}<textarea className="input" value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></label>
             </div>
             <div className="toolbar" style={{ marginTop: 18 }}>
-              <button className="btn gold" onClick={addCase}>Save Case</button>
-              <button className="btn ghost" onClick={() => setShowAdd(false)}>Cancel</button>
+              <button className="btn gold" onClick={addCase}>{t("save_case")}</button>
+              <button className="btn ghost" onClick={() => setShowAdd(false)}>{t("cancel")}</button>
             </div>
           </div>
         </div>

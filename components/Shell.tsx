@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { exportBackup, importBackup, type Role } from "@/lib/store";
+import { LanguageSettings, useLanguage } from "@/components/Language";
 
 export interface Section {
   id: string;
@@ -24,11 +25,12 @@ export default function Shell({
 }) {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
+  const { t } = useLanguage();
 
   async function onImport(file: File | undefined) {
     if (!file) return;
     const ok = await importBackup(file);
-    setMsg(ok ? "Backup restore ho gaya." : "Ye file sahi backup nahi hai.");
+    setMsg(ok ? t("restored") : t("badBackup"));
     if (ok) setTimeout(() => location.reload(), 600);
   }
 
@@ -36,26 +38,31 @@ export default function Shell({
     <div className="shell">
       <aside className={`sidebar${open ? " open" : ""}`}>
         <div className="brand">Insaaf<em>.</em></div>
-        <div className="role-tag">{role === "civilian" ? "Civilian" : "Lawyer"}</div>
+        <div className="role-tag">{t(role)}</div>
         <nav>
-          {sections.map((s) => (
-            <button
-              key={s.id}
-              className={`nav-item${active === s.id ? " active" : ""}`}
-              onClick={() => {
-                onSelect(s.id);
-                setOpen(false);
-              }}
-            >
-              {s.label}
-            </button>
-          ))}
+          {sections.map((s) => {
+            const label = t(`sec_${s.id}`);
+            return (
+              <button
+                key={s.id}
+                className={`nav-item${active === s.id ? " active" : ""}`}
+                onClick={() => {
+                  onSelect(s.id);
+                  setOpen(false);
+                }}
+              >
+                {label.startsWith("sec_") ? s.label : label}
+              </button>
+            );
+          })}
         </nav>
         <div className="spacer" />
         <div className="side-actions">
-          <button onClick={exportBackup}>⬇ Data backup download</button>
+          <div className="settings-title">{t("settings")}</div>
+          <LanguageSettings dark />
+          <button onClick={exportBackup}>{t("backup")}</button>
           <label>
-            ⬆ Backup restore
+            {t("restore")}
             <input
               type="file"
               accept="application/json"
@@ -64,21 +71,18 @@ export default function Shell({
             />
           </label>
           {msg && <small>{msg}</small>}
-          <small>Data sirf is device par hai. Backup file sambhal ke rakho.</small>
+          <small>{t("dataNote")}</small>
           <Link href="/" style={{ textAlign: "center", fontSize: 14, color: "#93a5bc" }}>
-            Role badlo
+            {t("changeRole")}
           </Link>
         </div>
       </aside>
       <main className="main">
         <button className="menu-btn" onClick={() => setOpen(!open)}>
-          ☰ Menu
+          {t("menu")}
         </button>
         {children}
-        <p className="disclaimer">
-          Insaaf jaankari deta hai, legal advice nahi. Kisi bhi asal mamle me
-          qualified lawyer se salah zaroor lo.
-        </p>
+        <p className="disclaimer">{t("disclaimer")}</p>
       </main>
     </div>
   );

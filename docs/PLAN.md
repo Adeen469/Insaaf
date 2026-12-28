@@ -34,6 +34,24 @@ practice ek jagah chala sakta hai (cases, hearings, documents, AI tools, client 
    check pass ho — detail SECURITY.md me, har phase ka gate wahi hai.
 8. Data backup MUST (Maalik, 28 Dec): DB + document files dono ka automatic backup,
    alag jagah copy, aur mahine me ek restore test. Detail SECURITY.md me.
+9. Language (Maalik, 28 Dec): app India ki har badi language me rahega — 22 scheduled
+   languages + English + Hinglish = 24 languages. Settings me dropdown se pure app
+   ki language change hogi (landing + dono side ke sidebar me). Saath me toggle:
+   'AI history bhi translate karo' — ON ho to purani AI chats bhi chuni hui language
+   me dikhengi (original hamesha save rahega, translation uske upar layer hai),
+   OFF ho to purani chats original language me rahengi aur sirf naye AI jawab chuni
+   hui language me aayenge. User ka apna data (case naam, documents) kabhi
+   auto-translate nahi hoga. Law ka bare text original rahega, explanation chuni
+   hui language me milegi. Urdu/Kashmiri/Sindhi ke liye RTL layout. UI strings ek
+   hi jagah (lib/i18n.ts) — nayi language = naya translation block; jo string abhi
+   translate nahi hui wo English me dikhegi, galat translation kabhi nahi.
+   Saari 24 languages ke UI translations ready hain (28 Dec, Maalik ke order par):
+   landing, settings, sidebar, section naam, headings, disclaimer AUR screen ke
+   andar ke saare text (MCQ, forms, placeholders, buttons, tables, empty states)
+   har language me badalte hain. Law dataset ka content (bare text + explanation)
+   backend/law-data phase me language ke hisaab se aayega. Kuch chhoti languages
+   (Kashmiri, Bodo, Santali, Sanskrit) ke legal shabdon ka native review launch
+   se pehle hoga.
 
 ## 4. Phases (har phase ke baad screenshot + Maalik ki approval, fir agla)
 
@@ -132,7 +150,18 @@ hisaab se wo website pe dikhega hi nahi jab tak auth wala phase na aaye.
 - Abhi NO AUTH, isliye database server pe nahi: personal data device pe IndexedDB me,
   law dataset app ke saath/public. Supabase (Postgres + Auth + Storage + RLS) tab
   aayega jab auth wala phase shuru hoga.
-- AI: Groq/Gemini free tier, sirf server-side call, model dropdown wahi se.
+- AI model (28 Dec, Maalik ka order: law ki detailed info wala model; neeche wala
+  RAG route abhi PROPOSAL hai, Maalik ka final decision pending hai): Insaaf ka
+  apna legal brain RAG se banega — official law dataset (Constitution, BNS, BNSS,
+  BSA, IPC mapping, India Code source) embeddings ke saath, aur bada model
+  (Gemini Flash primary, Groq gpt-oss-120b fallback) sirf retrieved section se
+  jawab dega, citation ke saath. Sirf fine-tune pe bharosa nahi (section
+  hallucination ka risk zyada hai). Baad me apna LoRA fine-tune (Qwen 7B class,
+  Hinglish legal Q&A) pretrained model me merge karke 'Insaaf model' ban sakta
+  hai — behavior/style ke liye, knowledge hamesha RAG dataset se. Privacy note:
+  Gemini free tier ka data Google product improve karne me use ho sakta hai —
+  lawyer ke confidential client document free tier pe bina naam/detail hataye
+  nahi jayenge, UI me warning rahegi.
 - Hosting: Vercel free (lock, 28 Dec — Next.js zero-config, Maalik pehle se use karta hai; Cloudflare sirf DNS/domain ke liye baad me sochenge). Domain baad me (bina card wala rasta pehle check hoga).
 - Password: abhi auth hi nahi hai. Jab auth aayega, slow hash (bcrypt/Argon2 class)
   unique salt ke saath — plain/encrypted kabhi store nahi hoga.
@@ -163,6 +192,7 @@ har phase ke end pe asli progress dekh ke agla estimate sudhrega.
 ## 11. Maalik ke open decisions
 1. Website pehle (PWA) — theek hai ya seedha app?
 2. ~~Civilian guest mode~~ — decide ho gaya: abhi ke liye no auth (28 Dec).
-3. Bhasha: English UI + Hinglish AI jawab? Ya Hindi option bhi v1 me?
+3. ~~Bhasha~~ — decide ho gaya: 24 languages, Settings dropdown, Hinglish included,
+   AI history translate toggle ke saath (28 Dec).
 4. Koi hackathon/deadline hai jiske hisaab se phase order badle?
 5. Design reference screenshots (2-3) jo look pasand ho.

@@ -5,6 +5,8 @@ export type Role = "civilian" | "lawyer";
 export interface InsaafData {
   version: 1;
   role: Role | null;
+  language: string;
+  translateAiHistory: boolean;
   savedItems: unknown[];
   chats: unknown[];
   reports: unknown[];
@@ -20,6 +22,8 @@ const KEY = "insaaf-data-v1";
 export const emptyData: InsaafData = {
   version: 1,
   role: null,
+  language: "hinglish",
+  translateAiHistory: false,
   savedItems: [],
   chats: [],
   reports: [],
