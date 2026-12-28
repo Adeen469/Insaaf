@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { exportBackup, importBackup, type Role } from "@/lib/store";
 import { LanguageSettings, useLanguage } from "@/components/Language";
+import Icon, { SECTION_ICONS } from "@/components/icons";
 
 export interface Section {
   id: string;
@@ -37,7 +38,7 @@ export default function Shell({
   return (
     <div className="shell">
       <aside className={`sidebar${open ? " open" : ""}`}>
-        <div className="brand">Insaaf<em>.</em></div>
+        <div className="brand"><span className="brand-mark"><Icon name="scale" size={22} /></span><span>Insaaf<em>.</em></span></div>
         <div className="role-tag">{t(role)}</div>
         <nav>
           {sections.map((s) => {
@@ -51,7 +52,8 @@ export default function Shell({
                   setOpen(false);
                 }}
               >
-                {label.startsWith("sec_") ? s.label : label}
+                <Icon name={SECTION_ICONS[s.id] ?? "scale"} size={19} />
+                <span>{label.startsWith("sec_") ? s.label : label}</span>
               </button>
             );
           })}
@@ -72,7 +74,7 @@ export default function Shell({
           </label>
           {msg && <small>{msg}</small>}
           <small>{t("dataNote")}</small>
-          <Link href="/" style={{ textAlign: "center", fontSize: 14, color: "#93a5bc" }}>
+          <Link href="/" className="change-role">
             {t("changeRole")}
           </Link>
         </div>

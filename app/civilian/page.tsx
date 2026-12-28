@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import { useLanguage } from "@/components/Language";
+import Icon from "@/components/icons";
 import { LAWS, type Law } from "@/lib/laws";
 import { loadData, saveData } from "@/lib/store";
 
@@ -81,14 +82,15 @@ export default function Civilian() {
           <p className="sub">{t("dash_sub")}</p>
           <div className="cards">
             {[
-              { id: "who-is-criminal", icon: "🔍", title: t("sec_who-is-criminal"), text: t("card_who_text") },
-              { id: "law-search", icon: "📜", title: t("card_learn_title"), text: t("card_learn_text") },
-              { id: "assistant", icon: "🤖", title: t("card_assistant_title"), text: t("card_assistant_text") },
+              { id: "who-is-criminal", icon: "search", title: t("sec_who-is-criminal"), text: t("card_who_text") },
+              { id: "law-search", icon: "book", title: t("card_learn_title"), text: t("card_learn_text") },
+              { id: "assistant", icon: "message", title: t("card_assistant_title"), text: t("card_assistant_text") },
             ].map((c) => (
               <button key={c.id} className="card" onClick={() => setActive(c.id)}>
-                <div className="icon">{c.icon}</div>
+                <div className="icon"><Icon name={c.icon} size={26} /></div>
                 <b>{c.title}</b>
                 <span>{c.text}</span>
+                <span className="card-arrow"><Icon name="arrow" size={18} /></span>
               </button>
             ))}
           </div>

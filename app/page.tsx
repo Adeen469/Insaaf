@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { loadData, saveData, type Role } from "@/lib/store";
 import { LanguageSettings, useLanguage } from "@/components/Language";
+import Icon from "@/components/icons";
 
 export default function Landing() {
   const router = useRouter();
@@ -18,16 +19,16 @@ export default function Landing() {
   return (
     <main className="landing">
       <div>
-        <div className="mark" aria-hidden>⚖</div>
+        <div className="mark" aria-hidden><Icon name="scale" size={34} /></div>
         <h1>Insaaf</h1>
         <p>{t("tagline")}</p>
         <div className="role-grid">
           <button className="role-card" onClick={() => choose("civilian")}>
-            <b>I am a Civilian</b>
+            <span className="role-icon"><Icon name="users" size={24} /></span><b>I am a Civilian</b>
             <span>{t("civilianCard")}</span>
           </button>
           <button className="role-card" onClick={() => choose("lawyer")}>
-            <b>I am a Lawyer</b>
+            <span className="role-icon"><Icon name="briefcase" size={24} /></span><b>I am a Lawyer</b>
             <span>{t("lawyerCard")}</span>
           </button>
         </div>

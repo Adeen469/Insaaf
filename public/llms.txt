@@ -1,0 +1,13 @@
+# Insaaf
+
+> Insaaf is a dual-sided Indian legal platform. Civilians can understand their legal situation, learn the Constitution and laws (IPC, BNS, Articles), and use an AI assistant in simple language. Lawyers can manage cases, hearings, documents, drafts and analytics in one place.
+
+## Pages
+- Home / role select: https://insaafforjanta.vercel.app/
+- Civilian: https://insaafforjanta.vercel.app/civilian — Who is Criminal analysis, Law Search, AI Assistant, Case Tracker, Memory Bank
+- Lawyer: https://insaafforjanta.vercel.app/lawyer — Case Management, Hearing & Reminders, Document Vault, AI Case Summarizer, Smart Section Recommender, Draft Generator, Analytics
+
+## Notes
+- Available in 24 languages: India's 22 scheduled languages, English and Hinglish.
+- No login yet; user data stays on the user's device with backup export/import.
+- Insaaf provides legal information, not legal advice.
