@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import { useLanguage } from "@/components/Language";
 import { loadData, saveData } from "@/lib/store";
+import { callAi } from "@/lib/client-api";
 
 const SECTIONS = [
   { id: "cases", label: "Case Management" },
@@ -29,7 +30,7 @@ const badge = (s: CaseItem["status"]) =>
   s === "Pending" ? "yellow" : s === "Hearing" ? "blue" : s === "Closed" ? "green" : "red";
 
 export default function Lawyer() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [active, setActive] = useState("cases");
   const [cases, setCases] = useState<CaseItem[]>(SAMPLE);
   const [query, setQuery] = useState("");
@@ -41,9 +42,10 @@ export default function Lawyer() {
   const [hearingView, setHearingView] = useState("List");
   const [docs, setDocs] = useState<{ name: string; tag: string; date: string }[]>([]);
   const [summaryIn, setSummaryIn] = useState("");
-  const [summaryOut, setSummaryOut] = useState(false);
+  const [summaryOut, setSummaryOut] = useState("");
   const [scenario, setScenario] = useState("");
-  const [recOut, setRecOut] = useState(false);
+  const [recOut, setRecOut] = useState("");
+  const [busy, setBusy] = useState(false);
   const [draftTab, setDraftTab] = useState("AI Draft");
   const [draftText, setDraftText] = useState("");
 
@@ -174,9 +176,15 @@ export default function Lawyer() {
             <div className="grow"><h2>{t("sec_vault")}</h2><p className="sub" style={{ margin: 0 }}>{t("vault_sub")}</p></div>
             <label className="btn gold" style={{ cursor: "pointer" }}>
               {t("upload")}
-              <input type="file" hidden onChange={(e) => {
+              <input type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.docx" onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) setDocs([...docs, { name: f.name, tag: t("untagged"), date: new Date().toLocaleDateString("en-IN") }]);
+                if (!f) return;
+                // Upload attack prevention: sirf allowlist type, double extension (selfie.jpg.php) reject, size limit.
+                const okType = ["application/pdf", "image/jpeg", "image/png",
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(f.type);
+                const okName = /\.(pdf|jpe?g|png|docx)$/i.test(f.name) && !/\.(php|exe|sh|js|html?|svg)\./i.test(f.name);
+                if (!okType || !okName || f.size > 10 * 1024 * 1024) { alert("Sirf PDF/JPG/PNG/DOCX, max 10 MB."); return; }
+                setDocs([...docs, { name: f.name, tag: t("untagged"), date: new Date().toLocaleDateString("en-IN") }]);
               }} />
             </label>
           </div>
@@ -196,15 +204,18 @@ export default function Lawyer() {
           <textarea className="input" placeholder={t("summary_ph")} value={summaryIn} onChange={(e) => setSummaryIn(e.target.value)} style={{ minHeight: 170 }} />
           <div className="toolbar" style={{ marginTop: 14 }}>
             <select className="input" style={{ width: 190 }}><option>{t("model_default")}</option><option>{t("model_fast")}</option></select>
-            <button className="btn gold" onClick={() => setSummaryOut(true)}>{t("summarize")}</button>
+            <button className="btn gold" disabled={busy} onClick={async () => {
+              if (!summaryIn.trim()) return;
+              setBusy(true);
+              const a = await callAi("summarizer", summaryIn, language);
+              setSummaryOut(a ?? t("key_facts_placeholder"));
+              setBusy(false);
+            }}>{busy ? "…" : t("summarize")}</button>
           </div>
           {summaryOut && (
             <div className="panel">
               <h3>{t("summary")}</h3>
-              <p><b>{t("key_facts")}:</b> {t("key_facts_placeholder")}</p>
-              <p><b>{t("parties")}:</b> —</p>
-              <p><b>{t("important_sections")}:</b> —</p>
-              <p><b>{t("conclusion")}:</b> —</p>
+<p style={{ whiteSpace: "pre-wrap" }}>{summaryOut}</p>
               <div className="toolbar" style={{ marginTop: 14 }}>
                 <button className="btn ghost small">{t("copy")}</button>
                 <button className="btn ghost small">{t("download")}</button>
@@ -221,25 +232,16 @@ export default function Lawyer() {
           <p className="sub">{t("recommender_sub")}</p>
           <textarea className="input" placeholder={t("scenario_ph")} value={scenario} onChange={(e) => setScenario(e.target.value)} />
           <div className="toolbar" style={{ marginTop: 14 }}>
-            <button className="btn gold" onClick={() => setRecOut(true)}>{t("suggest_sections")}</button>
+            <button className="btn gold" disabled={busy} onClick={async () => {
+              if (!scenario.trim()) return;
+              setBusy(true);
+              const a = await callAi("recommender", scenario, language);
+              setRecOut(a ?? t("cheating_reason"));
+              setBusy(false);
+            }}>{busy ? "…" : t("suggest_sections")}</button>
           </div>
           {recOut && (
-            <div className="grid2">
-              {[
-                { n: "BNS 318", t: t("cheating"), r: t("cheating_reason") },
-                { n: "BNS 303", t: t("theft"), r: t("theft_reason") },
-              ].map((s) => (
-                <div key={s.n} className="panel">
-                  <span className="chip green">{s.n}</span>
-                  <h3 style={{ marginTop: 10 }}>{s.t}</h3>
-                  <p>{s.r}</p>
-                  <div className="toolbar" style={{ marginTop: 12 }}>
-                    <button className="btn ghost small">{t("view_full_law")}</button>
-                    <button className="btn ghost small">{t("ask_ai")}</button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <div className="panel"><p style={{ whiteSpace: "pre-wrap" }}>{recOut}</p></div>
           )}
         </>
       )}
@@ -256,7 +258,12 @@ export default function Lawyer() {
           {draftTab === "AI Draft" && (
             <div className="toolbar">
               <select className="input" style={{ width: 200 }}><option>{t("legal_notice")}</option><option>{t("affidavit")}</option><option>{t("agreement")}</option></select>
-              <button className="btn gold" onClick={() => setDraftText(t("draft_generated"))}>{t("generate")}</button>
+              <button className="btn gold" disabled={busy} onClick={async () => {
+                setBusy(true);
+                const a = await callAi("draft", draftText || t("legal_notice"), language);
+                setDraftText(a ?? t("draft_generated"));
+                setBusy(false);
+              }}>{busy ? "…" : t("generate")}</button>
             </div>
           )}
           <textarea className="input" style={{ minHeight: 260 }} placeholder={t("draft_ph")} value={draftText} onChange={(e) => setDraftText(e.target.value)} />

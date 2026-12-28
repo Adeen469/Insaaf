@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/Language";
 import Icon from "@/components/icons";
 import { LAWS, type Law } from "@/lib/laws";
 import { loadData, saveData } from "@/lib/store";
+import { callAi } from "@/lib/client-api";
 
 const SECTIONS = [
   { id: "dashboard", label: "Dashboard" },
@@ -18,7 +19,7 @@ const SECTIONS = [
 
 
 export default function Civilian() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const QUESTIONS = [
     { q: t("q1"), options: [t("q1a"), t("q1b"), t("q1c"), t("q1d")] },
     { q: t("q2"), options: [t("q2a"), t("q2b"), t("q2c")] },
@@ -68,10 +69,28 @@ export default function Civilian() {
     setStep(step + 1);
   }
 
-  function sendChat() {
-    if (!draft.trim()) return;
-    setChat([...chat, { me: true, text: draft }, { me: false, text: t("assistant_reply") }]);
+  const [analysis, setAnalysis] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (step < QUESTIONS.length || analysis) return;
+    setBusy(true);
+    callAi("who-is-criminal", answers.join("\n"), language).then((a) => {
+      setAnalysis(a ?? t("analysis_placeholder"));
+      setBusy(false);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  async function sendChat() {
+    if (!draft.trim() || busy) return;
+    const q = draft;
     setDraft("");
+    setBusy(true);
+    setChat((c) => [...c, { me: true, text: q }]);
+    const a = await callAi("assistant", q, language);
+    setChat((c) => [...c, { me: false, text: a ?? t("assistant_reply") }]);
+    setBusy(false);
   }
 
   return (
@@ -118,10 +137,10 @@ export default function Civilian() {
               <ul style={{ paddingLeft: 20, margin: "8px 0 16px" }}>
                 {answers.map((a, i) => <li key={i}>{a}</li>)}
               </ul>
-              <p>{t("analysis_placeholder")}</p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{busy && !analysis ? "…" : analysis}</p>
               <div className="toolbar" style={{ marginTop: 18 }}>
                 <button className="btn gold" onClick={() => setActive("assistant")}>{t("talk_ai")}</button>
-                <button className="btn ghost" onClick={() => { setStep(0); setAnswers([]); }}>{t("restart")}</button>
+                <button className="btn ghost" onClick={() => { setStep(0); setAnswers([]); setAnalysis(""); }}>{t("restart")}</button>
               </div>
             </div>
           )}
@@ -184,7 +203,7 @@ export default function Civilian() {
           <p className="sub">{t("assistant_sub")}</p>
           <div className="chat">
             <div className="chat-log">
-              {chat.map((m, i) => <div key={i} className={`bubble${m.me ? " me" : ""}`}>{m.text || t("assistant_greeting")}</div>)}
+              {chat.map((m, i) => <div key={i} className={`bubble${m.me ? " me" : ""}`} style={{ whiteSpace: "pre-wrap" }}>{m.text || t("assistant_greeting")}</div>)}
             </div>
             <div className="chat-bar">
               <input className="input" placeholder={t("question_ph")} value={draft}
