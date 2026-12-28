@@ -5,6 +5,7 @@ import Shell from "@/components/Shell";
 import { useLanguage } from "@/components/Language";
 import { loadData, saveData } from "@/lib/store";
 import { callAi } from "@/lib/client-api";
+import Pager, { pageSlice } from "@/components/Pager";
 
 const SECTIONS = [
   { id: "cases", label: "Case Management" },
@@ -46,6 +47,8 @@ export default function Lawyer() {
   const [scenario, setScenario] = useState("");
   const [recOut, setRecOut] = useState("");
   const [busy, setBusy] = useState(false);
+  const [casePage, setCasePage] = useState(1);
+  const [docPage, setDocPage] = useState(1);
   const [draftTab, setDraftTab] = useState("AI Draft");
   const [draftText, setDraftText] = useState("");
 
@@ -98,7 +101,7 @@ export default function Lawyer() {
             <table>
               <thead><tr><th>{t("th_case_id")}</th><th>{t("th_client")}</th><th>{t("th_title")}</th><th>{t("th_court")}</th><th>{t("th_next_hearing")}</th><th>{t("th_status")}</th><th>{t("th_actions")}</th></tr></thead>
               <tbody>
-                {filtered.map((c) => (
+                {pageSlice(filtered, casePage, 5).map((c) => (
                   <tr key={c.id}>
                     <td>{c.id}</td><td>{c.client}</td><td>{c.title}</td><td>{c.court}</td><td>{c.nextHearing}</td>
                     <td><span className={`chip ${badge(c.status)}`}>{t("status_" + c.status.toLowerCase())}</span></td>
@@ -116,6 +119,7 @@ export default function Lawyer() {
               </tbody>
             </table>
           </div>
+          <Pager page={casePage} totalPages={Math.ceil(filtered.length / 5)} onPage={setCasePage} />
         </>
       )}
 
@@ -190,9 +194,12 @@ export default function Lawyer() {
           </div>
           <div className="toolbar"><input className="input grow" placeholder={t("doc_search_ph")} /></div>
           {docs.length === 0 ? <div className="empty">{t("no_docs")}</div> : (
-            <div className="law-list">{docs.map((d, i) => (
+            <>
+            <div className="law-list">{pageSlice(docs, docPage, 5).map((d, i) => (
               <div key={i} className="law-card"><b>{d.name}</b><p><span className="chip">{d.tag}</span> {d.date}</p></div>
             ))}</div>
+            <Pager page={docPage} totalPages={Math.ceil(docs.length / 5)} onPage={setDocPage} />
+            </>
           )}
         </>
       )}

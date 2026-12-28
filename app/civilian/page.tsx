@@ -7,6 +7,7 @@ import Icon from "@/components/icons";
 import { LAWS, type Law } from "@/lib/laws";
 import { loadData, saveData } from "@/lib/store";
 import { callAi } from "@/lib/client-api";
+import Pager, { pageSlice } from "@/components/Pager";
 
 const SECTIONS = [
   { id: "dashboard", label: "Dashboard" },
@@ -39,6 +40,7 @@ export default function Civilian() {
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
   const [myCases, setMyCases] = useState<{ title: string; court: string; date: string }[]>([]);
+  const [lawPage, setLawPage] = useState(1);
   const [caseForm, setCaseForm] = useState({ title: "", court: "", date: "" });
 
   useEffect(() => {
@@ -99,7 +101,7 @@ export default function Civilian() {
         <>
           <h2>{t("sec_dashboard")}</h2>
           <p className="sub">{t("dash_sub")}</p>
-          <div className="cards">
+          <div className="cards featured">
             {[
               { id: "who-is-criminal", icon: "search", title: t("sec_who-is-criminal"), text: t("card_who_text") },
               { id: "law-search", icon: "book", title: t("card_learn_title"), text: t("card_learn_text") },
@@ -152,8 +154,8 @@ export default function Civilian() {
           <h2>{t("sec_law-search")}</h2>
           <p className="sub">{t("learn_sub")}</p>
           <div className="toolbar">
-            <input className="input grow" placeholder={t("law_search_ph")} value={query} onChange={(e) => setQuery(e.target.value)} />
-            <select className="input" style={{ width: 170 }} value={kind} onChange={(e) => setKind(e.target.value)}>
+            <input className="input grow" placeholder={t("law_search_ph")} value={query} onChange={(e) => { setQuery(e.target.value); setLawPage(1); }} />
+            <select className="input" style={{ width: 170 }} value={kind} onChange={(e) => { setKind(e.target.value); setLawPage(1); }}>
               <option value="all">{t("all")}</option>
               <option value="article">{t("articles")}</option>
               <option value="bns">BNS</option>
@@ -161,7 +163,7 @@ export default function Civilian() {
             </select>
           </div>
           <div className="law-list">
-            {laws.map((l) => (
+            {pageSlice(laws, lawPage, 3).map((l) => (
               <button key={l.id} className="law-card" onClick={() => setOpenLaw(l)}>
                 <b>{l.title}</b>
                 <div style={{ marginTop: 8 }}>
@@ -174,6 +176,7 @@ export default function Civilian() {
             ))}
             {laws.length === 0 && <div className="empty">{t("no_law")}</div>}
           </div>
+          <Pager page={lawPage} totalPages={Math.ceil(laws.length / 3)} onPage={setLawPage} />
         </>
       )}
 

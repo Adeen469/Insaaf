@@ -39,7 +39,10 @@ export default function Shell({
     <div className="shell">
       <aside className={`sidebar${open ? " open" : ""}`}>
         <div className="brand"><span className="brand-mark"><Icon name="scale" size={22} /></span><span>Insaaf<em>.</em></span></div>
-        <div className="role-tag">{t(role)}</div>
+        <div className="role-switch">
+          <Link href="/civilian" className={role === "civilian" ? "active" : ""}>{t("civilian")}</Link>
+          <Link href="/lawyer" className={role === "lawyer" ? "active" : ""}>{t("lawyer")}</Link>
+        </div>
         <nav>
           {sections.map((s) => {
             const label = t(`sec_${s.id}`);
