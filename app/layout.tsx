@@ -13,21 +13,27 @@ const serif = Cormorant_Garamond({
 const sans = Manrope({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://insaafforjanta.vercel.app"),
   title: "Insaaf — Legal help for civilians, practice tools for lawyers",
   description:
     "Understand your legal situation, learn the Constitution and laws, and manage cases, hearings and documents in one place.",
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Insaaf — Legal help for civilians, practice tools for lawyers",
     description:
       "Understand your legal situation, learn the Constitution and laws, and manage cases, hearings and documents in one place.",
+    url: "/",
+    siteName: "Insaaf",
     type: "website",
     locale: "en_IN",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Insaaf" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Insaaf — Legal help for civilians, practice tools for lawyers",
     description:
       "Understand your legal situation, learn the Constitution and laws, and manage cases, hearings and documents in one place.",
+    images: ["/og-image.png"],
   },
 };
 
