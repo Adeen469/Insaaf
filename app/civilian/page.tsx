@@ -8,6 +8,8 @@ import { LAWS, type Law } from "@/lib/laws";
 import { loadData, saveData } from "@/lib/store";
 import { callAi } from "@/lib/client-api";
 import Pager, { pageSlice } from "@/components/Pager";
+import Call from "@/components/Call";
+import Chat from "@/components/Chat";
 import { DailyRightCard, RulesFeed, NoticeGenerator, Emergency, DocExplain, SchemeChecker, Community } from "@/components/Features";
 
 const SECTIONS = [
@@ -23,6 +25,8 @@ const SECTIONS = [
   { id: "doc-explain", label: "Document Samjhao" },
   { id: "schemes", label: "Scheme Checker" },
   { id: "community", label: "Sawal-Jawab" },
+  { id: "call", label: "Lawyer se Call" },
+  { id: "messages", label: "Messages" },
 ];
 
 
@@ -296,6 +300,8 @@ export default function Civilian() {
       {active === "doc-explain" && <DocExplain language={language} />}
       {active === "schemes" && <SchemeChecker />}
       {active === "community" && <Community language={language} />}
+      {active === "call" && <Call />}
+      {active === "messages" && <Chat />}
     </Shell>
   );
 }

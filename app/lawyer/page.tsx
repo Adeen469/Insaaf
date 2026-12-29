@@ -6,7 +6,9 @@ import { useLanguage } from "@/components/Language";
 import { loadData, saveData } from "@/lib/store";
 import { callAi } from "@/lib/client-api";
 import Pager, { pageSlice } from "@/components/Pager";
-import { RulesFeed, FeesTracker, DraftLibrary, ClientUpdate, Community } from "@/components/Features";
+import Call from "@/components/Call";
+import Chat from "@/components/Chat";
+import { RulesFeed, FeesTracker, DraftLibrary, ClientUpdate, Community, VakalatnamaFile, SectionMapping } from "@/components/Features";
 
 const SECTIONS = [
   { id: "cases", label: "Case Management" },
@@ -21,6 +23,10 @@ const SECTIONS = [
   { id: "library", label: "Draft Library" },
   { id: "client-update", label: "Client Update" },
   { id: "community", label: "Sawal-Jawab" },
+  { id: "call", label: "Client se Call" },
+  { id: "messages", label: "Messages" },
+  { id: "vakalatnama", label: "Vakalatnama + File" },
+  { id: "mapping", label: "Section Mapping" },
 ];
 
 interface CaseItem {
@@ -363,6 +369,10 @@ export default function Lawyer() {
       {active === "library" && <DraftLibrary />}
       {active === "client-update" && <ClientUpdate />}
       {active === "community" && <Community language={language} />}
+      {active === "call" && <Call />}
+      {active === "messages" && <Chat />}
+      {active === "vakalatnama" && <VakalatnamaFile />}
+      {active === "mapping" && <SectionMapping />}
     </Shell>
   );
 }

@@ -302,3 +302,127 @@ export function ClientUpdate() {
     </>
   );
 }
+
+// ---------- Lawyer: ek-click vakalatnama + case file ----------
+export function VakalatnamaFile() {
+  const [f, setF] = useState({ client: "", address: "", lawyer: "", court: "", caseNo: "", opponent: "", matter: "" });
+  const [out, setOut] = useState("");
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  function gen() {
+    const today = new Date().toLocaleDateString("en-IN");
+    setOut(
+`CASE FILE
+Court: ${f.court}
+Case No.: ${f.caseNo}
+${f.client}  vs  ${f.opponent}
+Matter: ${f.matter}
+Date: ${today}
+
+----------------------------------------
+
+VAKALATNAMA
+
+In the Court of ${f.court}
+Case No. ${f.caseNo}
+${f.client}  ... Applicant/Petitioner
+versus
+${f.opponent}  ... Respondent
+
+Main, ${f.client}, nivasi ${f.address}, uprokt mamle me Shri/Smt ${f.lawyer}, Advocate ko apna vakil niyukt karta/karti hu aur unhe meri ore se pesh hone, arzi dene, dastavej jama karne aur mamle ki pairvi karne ka adhikar deta/deti hu.
+
+Client ke hastakshar: ________
+Vakil ke hastakshar: ________
+Date: ${today}
+
+----------------------------------------
+
+CASE NOTES
+Matter: ${f.matter}
+Agli tareekh: ________
+Dastavej checklist: [ ] ID proof  [ ] Case papers  [ ] Vakalatnama signed`);
+  }
+  return (
+    <>
+      <h2>Vakalatnama + Case File</h2>
+      <p className="sub">Detail bharo — ek click me poori case file ready, print ke saath.</p>
+      <div className="panel">
+        <div className="toolbar">
+          <input className="input grow" placeholder="Client ka naam" value={f.client} onChange={set("client")} />
+          <input className="input grow" placeholder="Client ka pata" value={f.address} onChange={set("address")} />
+        </div>
+        <div className="toolbar">
+          <input className="input grow" placeholder="Vakil ka naam" value={f.lawyer} onChange={set("lawyer")} />
+          <input className="input grow" placeholder="Court" value={f.court} onChange={set("court")} />
+        </div>
+        <div className="toolbar">
+          <input className="input" placeholder="Case no." value={f.caseNo} onChange={set("caseNo")} />
+          <input className="input grow" placeholder="Dusri party (opponent)" value={f.opponent} onChange={set("opponent")} />
+          <input className="input grow" placeholder="Mamla kya hai" value={f.matter} onChange={set("matter")} />
+        </div>
+        <button className="btn" disabled={!f.client.trim() || !f.lawyer.trim()} onClick={gen}>Case file banao</button>
+        {out && (
+          <>
+            <textarea className="input" rows={22} style={{ marginTop: 14 }} value={out} onChange={(e) => setOut(e.target.value)} />
+            <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => navigator.clipboard?.writeText(out)}>Copy karo</button>{" "}
+            <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => window.print()}>Print karo</button>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+// ---------- Section mapping IPC <-> BNS ----------
+const SECTION_MAP: { ipc: string; bns: string; name: string }[] = [
+  { ipc: "302", bns: "103", name: "Murder / Hatya" },
+  { ipc: "304", bns: "105", name: "Culpable homicide" },
+  { ipc: "307", bns: "109", name: "Attempt to murder" },
+  { ipc: "323", bns: "115(2)", name: "Hurt / Chot" },
+  { ipc: "325", bns: "117(2)", name: "Grievous hurt" },
+  { ipc: "354", bns: "74", name: "Mahila par hamla (modesty)" },
+  { ipc: "375/376", bns: "63/64", name: "Rape" },
+  { ipc: "378/379", bns: "303", name: "Theft / Chori" },
+  { ipc: "392", bns: "309", name: "Robbery / Loot" },
+  { ipc: "395", bns: "310", name: "Dacoity / Dakaiti" },
+  { ipc: "406", bns: "316", name: "Criminal breach of trust" },
+  { ipc: "420", bns: "318", name: "Cheating / Dhokhadhadi" },
+  { ipc: "441/447", bns: "329", name: "Criminal trespass" },
+  { ipc: "463/465", bns: "336", name: "Forgery / Jaalsazi" },
+  { ipc: "498A", bns: "85", name: "Pati/rishtedaron ki kroorta" },
+  { ipc: "499/500", bns: "356", name: "Defamation / Manhani" },
+  { ipc: "506", bns: "351", name: "Criminal intimidation / Dhamki" },
+  { ipc: "509", bns: "79", name: "Mahila ka apmaan (shabd/harkat)" },
+  { ipc: "34", bns: "3(5)", name: "Common intention" },
+  { ipc: "120B", bns: "61", name: "Criminal conspiracy" },
+  { ipc: "124A", bns: "152", name: "Sedition -> Desh ke khilaf kaam" },
+  { ipc: "153A", bns: "196", name: "Samudayon me dushmani" },
+  { ipc: "279", bns: "281", name: "Rash driving" },
+  { ipc: "304A", bns: "106", name: "Negligence se maut" },
+  { ipc: "363", bns: "137", name: "Kidnapping / Apharan" },
+  { ipc: "366", bns: "87", name: "Mahila ka apharan" },
+];
+export function SectionMapping() {
+  const [q, setQ] = useState("");
+  const rows = SECTION_MAP.filter((r) =>
+    !q || r.ipc.includes(q) || r.bns.includes(q) || r.name.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <>
+      <h2>Section Mapping — IPC ⇄ BNS</h2>
+      <p className="sub">Purana IPC number daalo, naya BNS milega — aur ulta bhi. Aam sections ki list hai, asal case me bare text se confirm karo.</p>
+      <div className="search-bar">
+        <input className="input" placeholder="Section ya naam likho — jaise 420, 318, chori..." value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>IPC (purana)</th><th>BNS (naya)</th><th>Aparadh</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.ipc}><td><b>{r.ipc}</b></td><td><b>{r.bns}</b></td><td>{r.name}</td></tr>
+            ))}
+            {rows.length === 0 && <tr><td colSpan={3}>Is list me nahi mila — bare text check karo.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}

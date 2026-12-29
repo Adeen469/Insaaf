@@ -554,3 +554,28 @@ body { background: #f5f2eb; }
 .login-brand { display: flex; align-items: center; gap: 11px; }
 .daily-right h3 { font-family: var(--serif); font-size: 24px; color: var(--navy); margin: 4px 0 8px; }
 .daily-right p { line-height: 1.65; }
+.call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.call-box { position: relative; background: var(--navy); border-radius: 20px; overflow: hidden; aspect-ratio: 16/10; }
+.call-box span { position: absolute; left: 14px; bottom: 12px; color: #fcfbf8; font-size: 12.5px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.call-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.danger-btn { background: #9c2b2b; color: #fff; }
+@media (max-width: 700px) { .call-grid { grid-template-columns: 1fr; } }
+.chat-box { display: grid; gap: 8px; max-height: 420px; overflow-y: auto; padding: 6px 2px; }
+.chat-msg { justify-self: start; max-width: 78%; background: #f5f2eb; border: 1px solid var(--border); border-radius: 16px 16px 16px 4px; padding: 10px 14px; line-height: 1.55; }
+.chat-msg.me { justify-self: end; background: var(--navy); color: #fcfbf8; border-color: var(--navy); border-radius: 16px 16px 4px 16px; }
+/* WhatsApp style chat */
+.wa-wrap { border-radius: 20px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.wa-head { display: flex; align-items: center; gap: 12px; background: #075e54; color: #fff; padding: 12px 16px; }
+.wa-avatar { width: 42px; height: 42px; border-radius: 50%; background: #25d366; color: #075e54; display: grid; place-items: center; font-weight: 700; font-family: var(--serif); }
+.wa-head-text { display: grid; }
+.wa-head-text b { font-size: 16px; }
+.wa-head-text span { font-size: 12px; opacity: .85; }
+.wa-box { background: #ece5dd; padding: 18px 14px; max-height: 480px; }
+.wa-e2e { justify-self: center; max-width: 88%; background: #fdf3c6; color: #5b4a1f; font-size: 12px; line-height: 1.55; text-align: center; border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.wa-box .chat-msg { background: #fff; border: 0; border-radius: 0 10px 10px 10px; box-shadow: 0 1px 1px rgba(0,0,0,.1); color: #111b21; }
+.wa-box .chat-msg.me { background: #dcf8c6; color: #111b21; border-radius: 10px 0 10px 10px; }
+.wa-time { display: block; text-align: end; font-size: 10.5px; color: #667781; margin-top: 3px; }
+.wa-inputbar { display: flex; align-items: center; gap: 9px; background: #f0f0f0; padding: 10px 12px; flex-wrap: wrap; }
+.wa-input { flex: 1; min-width: 180px; height: 46px; border: 0; border-radius: 24px; padding: 0 18px; font-size: 15px; background: #fff; outline: none; }
+.wa-send { width: 46px; height: 46px; border-radius: 50%; border: 0; background: #25d366; color: #fff; font-size: 18px; cursor: pointer; flex: none; }
+.wa-send:hover { background: #1eb856; }
